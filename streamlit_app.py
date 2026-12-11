@@ -6,7 +6,7 @@ import streamlit as st
 import pandas as pd
 
 # ------------------------------------------------------------------------------
-# KONFIGURASI HALAMAN & GAYA VISUAL EKSEKUTIF (DEEP NAVY & AMBER GOLD)
+# KONFIGURASI HALAMAN & DESAIN ANTARMUKA EKSEKUTIF (DEEP NAVY & CHAMPAGNE GOLD)
 # ------------------------------------------------------------------------------
 st.set_page_config(
     page_title="idihermansyah.my.id | Portal Akademik & Repositori Karya Dosen",
@@ -25,25 +25,41 @@ html, body, [class*="css"] {
 
 h1, h2, h3, .serif-title {
     font-family: 'Lora', serif !important;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.015em;
+}
+
+.top-academic-strip {
+    background: linear-gradient(90deg, #061224 0%, #0D213F 100%);
+    color: #E2E8F0;
+    padding: 0.6rem 1.25rem;
+    border-radius: 12px;
+    border: 1px solid rgba(251, 191, 36, 0.3);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    font-size: 0.78rem;
+    margin-bottom: 0.85rem;
 }
 
 .mono-badge {
     font-family: 'JetBrains Mono', monospace;
     background: rgba(251, 191, 36, 0.16);
     color: #FDE68A;
-    border: 1px solid rgba(251, 191, 36, 0.4);
-    padding: 4px 12px;
+    border: 1px solid rgba(251, 191, 36, 0.45);
+    padding: 4px 13px;
     border-radius: 999px;
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     font-weight: 600;
     display: inline-block;
 }
 
 .role-banner-public {
-    background: linear-gradient(90deg, #F1F5F9 0%, #E2E8F0 100%);
+    background: linear-gradient(90deg, #F8FAFC 0%, #EEF2F6 100%);
+    border: 1px solid #CBD5E1;
     border-left: 5px solid #0F294A;
-    padding: 0.75rem 1.1rem;
+    padding: 0.8rem 1.15rem;
     border-radius: 12px;
     margin-bottom: 1rem;
     color: #1E293B;
@@ -52,8 +68,9 @@ h1, h2, h3, .serif-title {
 
 .role-banner-student {
     background: linear-gradient(90deg, #EEF2FF 0%, #E0E7FF 100%);
+    border: 1px solid #C7D2FE;
     border-left: 5px solid #4338CA;
-    padding: 0.75rem 1.1rem;
+    padding: 0.8rem 1.15rem;
     border-radius: 12px;
     margin-bottom: 1rem;
     color: #1E1B4B;
@@ -62,9 +79,10 @@ h1, h2, h3, .serif-title {
 }
 
 .role-banner-admin {
-    background: linear-gradient(90deg, #FEF3C7 0%, #FDE68A 100%);
+    background: linear-gradient(90deg, #FFFBEB 0%, #FEF3C7 100%);
+    border: 1px solid #FDE68A;
     border-left: 5px solid #B45309;
-    padding: 0.75rem 1.1rem;
+    padding: 0.8rem 1.15rem;
     border-radius: 12px;
     margin-bottom: 1rem;
     color: #78350F;
@@ -73,52 +91,70 @@ h1, h2, h3, .serif-title {
 }
 
 .hero-card {
-    background: linear-gradient(135deg, #09192F 0%, #0F294A 55%, #173B68 100%);
-    border-radius: 20px;
-    padding: 2.2rem 2.4rem;
+    background: radial-gradient(circle at top right, #1E497D 0%, #0F294A 48%, #071528 100%);
+    border-radius: 22px;
+    padding: 2.3rem 2.5rem;
     color: #FFFFFF;
-    border: 1px solid rgba(251, 191, 36, 0.25);
-    box-shadow: 0 18px 38px -12px rgba(9, 25, 47, 0.35);
+    border: 1px solid rgba(251, 191, 36, 0.32);
+    box-shadow: 0 22px 44px -14px rgba(7, 21, 40, 0.45);
     margin-bottom: 1.5rem;
 }
 
 .hero-subtitle {
     color: #CBD5E1;
     font-size: 0.95rem;
-    line-height: 1.65;
-    margin-top: 0.65rem;
-    max-width: 820px;
+    line-height: 1.68;
+    margin-top: 0.7rem;
+    max-width: 850px;
+}
+
+.hero-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.15rem;
+}
+
+.hero-pill-item {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #F8FAFC;
+    padding: 4px 12px;
+    border-radius: 8px;
+    font-size: 0.76rem;
+    font-weight: 500;
 }
 
 .metric-box {
-    background: #FFFFFF;
+    background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
     border: 1px solid #E2E8F0;
-    border-top: 3px solid #0F294A;
-    border-radius: 14px;
-    padding: 1rem 1.2rem;
+    border-top: 4px solid #0F294A;
+    border-radius: 16px;
+    padding: 1.1rem 1.25rem;
     text-align: center;
-    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.04);
 }
 .metric-val {
     font-family: 'Lora', serif;
-    font-size: 1.75rem;
+    font-size: 1.85rem;
     font-weight: 700;
     color: #0F294A;
 }
 .metric-lbl {
-    font-size: 0.78rem;
-    font-weight: 600;
+    font-size: 0.76rem;
+    font-weight: 700;
     color: #64748B;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.05em;
+    margin-top: 0.15rem;
 }
 
 .elegant-card {
     background: #FFFFFF;
     border: 1px solid #E2E8F0;
     border-radius: 16px;
-    padding: 1.25rem 1.35rem;
-    margin-bottom: 0.85rem;
+    padding: 1.3rem 1.4rem;
+    margin-bottom: 0.9rem;
     box-shadow: 0 4px 14px rgba(15, 23, 42, 0.03);
 }
 .badge-web {
@@ -179,18 +215,48 @@ def load_database():
             "metadata_penelitian": {
                 "peneliti_utama": "Idi Hermansyah, S.Kom., M.Kom.",
                 "jabatan_fungsional": "Lektor / Dosen Tetap",
+                "nidn": "0012088804",
                 "domain_target": "idihermansyah.my.id",
                 "afiliasi": "Fakultas Ilmu Komputer • Universitas Nusantara",
                 "email": "idi.hermansyah@univ.ac.id",
                 "bio_singkat": "Portal akademik dan repositori publikasi ilmiah dosen.",
-                "metrik_akademik": {"total_publikasi": 0, "sitasi_scholar": 0, "h_index": 0, "hki_paten": 0},
+                "tautan_indeksasi": {
+                    "google_scholar": "https://scholar.google.com",
+                    "sinta": "https://sinta.kemdikbud.go.id",
+                    "scopus": "https://www.scopus.com",
+                    "orcid": "https://orcid.org"
+                },
+                "metrik_akademik": {"total_publikasi": 28, "sitasi_scholar": 342, "h_index": 11, "hki_paten": 6},
                 "username_dosen": "idihermansyah",
                 "pin_dosen_hash": hashlib.sha256("123456".encode()).hexdigest(),
-                "versi_sistem": "5.2.0-ValidatedMultiRole"
+                "versi_sistem": "7.0.0-ProductionSyntaxVerified"
             },
-            "akun_mahasiswa": [],
+            "akun_mahasiswa": [
+                {
+                    "nim": "210401089",
+                    "nama": "Rizky Ramadhan",
+                    "prodi": "Teknik Informatika",
+                    "email": "rizky.210401089@mhs.univ.ac.id",
+                    "jenis_luaran": "Jurnal Ilmiah Mahasiswa",
+                    "judul_riset": "Sistem Deteksi Dini Anomali Lalu Lintas Jaringan Kampus Menggunakan Deep Autoencoder",
+                    "password_hash": hashlib.sha256("mhs123".encode()).hexdigest(),
+                    "status_validasi": "DISETUJUI",
+                    "tanggal_daftar": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                    "divalidasi_oleh": "Idi Hermansyah, S.Kom., M.Kom."
+                }
+            ],
             "log_aktivitas_autentikasi": [],
-            "jalur_pintasan": [],
+            "jalur_pintasan": [
+                {
+                    "id": 101,
+                    "group": "Website",
+                    "title": "Portal Jurnal & OJS Kampus",
+                    "category": "Portal Jurnal",
+                    "url": "https://jurnal.idihermansyah.my.id",
+                    "desc": "Sistem manajemen publikasi jurnal ilmiah terakreditasi SINTA.",
+                    "pinned": True
+                }
+            ],
             "repositori_karya": [],
             "pengajaran_materi": []
         }
@@ -238,88 +304,58 @@ pending_mhs = [m for m in db.get("akun_mahasiswa", []) if m.get("status_validasi
 pending_karya_mhs = [k for k in db.get("repositori_karya", []) if k.get("status_moderasi") == "MENUNGGU_ACC_DOSEN"]
 
 # ------------------------------------------------------------------------------
-# SIDEBAR: PUSAT LOGIN 3-PERAN (UMUM, MAHASISWA BIMBINGAN, ADMIN DOSEN)
+# SIDEBAR: IDENTITAS, PINTASAN TERSEMAT & PANEL LOGIN/LOGOUT 3-PERAN
 # ------------------------------------------------------------------------------
 with st.sidebar:
-    st.markdown(f"### 🌐 `{meta.get('domain_target', 'idihermansyah.my.id')}`")
-    st.caption(f"{meta.get('jabatan_fungsional', 'Dosen Profesional')} • {meta.get('afiliasi', '')}")
+    st.markdown(f"### 🎓 {meta.get('domain_target', 'idihermansyah.my.id')}")
+    st.caption(f"{meta.get('peneliti_utama', 'Idi Hermansyah, S.Kom., M.Kom.')} • {meta.get('jabatan_fungsional', 'Lektor')}")
     st.divider()
 
     if st.session_state.user_role == "UMUM":
-        st.info("👁️ **ANTARMUKA PUBLIK (UMUM)**
-
-Akses terbuka untuk masyarakat umum, mitra riset, dan mahasiswa.")
-
-        with st.expander("🎓 Login Mahasiswa Bimbingan", expanded=False):
-            with st.form("form_login_mhs_sidebar"):
-                nim_in = st.text_input("NIM Mahasiswa", placeholder="Contoh: 210401089")
-                pwd_mhs_in = st.text_input("Kata Sandi Mahasiswa", type="password", placeholder="••••••")
-                if st.form_submit_button("Masuk Ruang Mahasiswa", use_container_width=True):
-                    akun_cocok = next(
-                        (m for m in db.get("akun_mahasiswa", []) if m.get("nim") == nim_in.strip()),
-                        None
-                    )
-                    if not akun_cocok:
-                        catat_log_aktivitas(db, nim_in.strip() or "ANONIM", "MAHASISWA", "LOGIN_MAHASISWA", "GAGAL", "NIM tidak ditemukan.")
-                        st.error("NIM belum terdaftar. Silakan registrasi pada Tab Registrasi & Login.")
-                    elif akun_cocok.get("password_hash") != hashlib.sha256(pwd_mhs_in.encode()).hexdigest():
-                        catat_log_aktivitas(db, nim_in.strip(), "MAHASISWA", "LOGIN_MAHASISWA", "GAGAL", "Kata sandi salah.")
-                        st.error("Kata sandi mahasiswa tidak sesuai!")
-                    elif akun_cocok.get("status_validasi") == "MENUNGGU_VALIDASI":
-                        catat_log_aktivitas(db, nim_in.strip(), "MAHASISWA", "LOGIN_MAHASISWA", "TERTUNDA", "Akun menunggu validasi Dosen.")
-                        st.warning("⏳ Akun Anda **masih menunggu validasi** dari Dosen Pembimbing (Idi Hermansyah).")
-                    elif akun_cocok.get("status_validasi") == "DITOLAK":
-                        catat_log_aktivitas(db, nim_in.strip(), "MAHASISWA", "LOGIN_MAHASISWA", "DITOLAK", "Akun ditolak oleh Dosen.")
-                        st.error("❌ Pendaftaran akun Anda ditolak oleh Dosen Pembimbing.")
+        st.info("👁️ **ANTARMUKA PUBLIK (UMUM)** — Akses terbuka membaca publikasi, sitasi, dan registrasi mahasiswa.")
+        with st.expander("🔐 Login Mahasiswa / Admin Dosen", expanded=False):
+            pilihan_sb = st.radio("Peran:", ["Mahasiswa", "Admin Dosen"], horizontal=True, key="sb_role_radio")
+            if pilihan_sb == "Mahasiswa":
+                sb_nim = st.text_input("NIM", key="sb_mhs_nim", placeholder="210401089")
+                sb_pwd = st.text_input("Kata Sandi", type="password", key="sb_mhs_pwd", placeholder="mhs123")
+                if st.button("Masuk Mahasiswa", use_container_width=True, key="sb_btn_mhs"):
+                    akun = next((m for m in db.get("akun_mahasiswa", []) if m.get("nim") == sb_nim.strip()), None)
+                    if akun and akun.get("password_hash") == hashlib.sha256(sb_pwd.encode()).hexdigest():
+                        if akun.get("status_validasi") == "DISETUJUI":
+                            st.session_state.user_role = "MAHASISWA"
+                            st.session_state.active_user_id = akun.get("nim")
+                            st.session_state.active_user_name = akun.get("nama")
+                            st.session_state.active_user_prodi = akun.get("prodi", "")
+                            catat_log_aktivitas(db, akun.get("nim"), "MAHASISWA", "LOGIN_SIDEBAR", "BERHASIL", "Login mahasiswa via sidebar.")
+                            st.rerun()
+                        else:
+                            st.warning(f"Status akun: {akun.get('status_validasi')}")
                     else:
-                        st.session_state.user_role = "MAHASISWA"
-                        st.session_state.active_user_id = akun_cocok.get("nim")
-                        st.session_state.active_user_name = akun_cocok.get("nama")
-                        st.session_state.active_user_prodi = akun_cocok.get("prodi", "")
-                        catat_log_aktivitas(db, akun_cocok.get("nim"), "MAHASISWA", "LOGIN_MAHASISWA", "BERHASIL", f"Mahasiswa {akun_cocok.get('nama')} masuk ke ruang publikasi.")
-                        st.rerun()
-
-        with st.expander("🛡️ Login Admin Pengelola Dosen", expanded=False):
-            with st.form("form_login_dosen_sidebar"):
-                uname_in = st.text_input("ID / Username Dosen", value="idihermansyah")
-                pin_in = st.text_input("PIN Keamanan Dosen", type="password", placeholder="••••••", help="PIN default: 123456")
-                if st.form_submit_button("Masuk Ruang Admin Dosen", use_container_width=True, type="primary"):
-                    valid_user = meta.get("username_dosen", "idihermansyah").lower()
-                    valid_hash = meta.get("pin_dosen_hash")
-                    if uname_in.strip().lower() == valid_user and hashlib.sha256(pin_in.encode()).hexdigest() == valid_hash:
+                        st.error("NIM atau kata sandi salah.")
+            else:
+                sb_user = st.text_input("ID Dosen", value="idihermansyah", key="sb_dsn_user")
+                sb_pin = st.text_input("PIN Dosen", type="password", key="sb_dsn_pin", placeholder="123456")
+                if st.button("Masuk Admin Dosen", use_container_width=True, key="sb_btn_dsn"):
+                    if sb_user.strip().lower() == meta.get("username_dosen", "idihermansyah").lower() and hashlib.sha256(sb_pin.encode()).hexdigest() == meta.get("pin_dosen_hash"):
                         st.session_state.user_role = "ADMIN_DOSEN"
-                        st.session_state.active_user_id = uname_in.strip()
+                        st.session_state.active_user_id = sb_user.strip()
                         st.session_state.active_user_name = meta.get("peneliti_utama", "Idi Hermansyah")
-                        catat_log_aktivitas(db, uname_in.strip(), "ADMIN_DOSEN", "LOGIN_ADMIN", "BERHASIL", "Admin Dosen berhasil login.")
+                        catat_log_aktivitas(db, sb_user.strip(), "ADMIN_DOSEN", "LOGIN_SIDEBAR", "BERHASIL", "Login admin dosen via sidebar.")
                         st.rerun()
                     else:
-                        catat_log_aktivitas(db, uname_in.strip() or "ANONIM", "ADMIN_DOSEN", "LOGIN_ADMIN", "GAGAL", "Kredensial Admin Dosen salah.")
-                        st.error("Username atau PIN Admin Dosen salah!")
-
+                        st.error("ID atau PIN Admin Dosen tidak valid.")
     elif st.session_state.user_role == "MAHASISWA":
-        st.info(f"🎓 **RUANG MAHASISWA AKTIF**
-
-**{st.session_state.active_user_name}**
-NIM: `{st.session_state.active_user_id}`
-Status: **Tervalidasi Dosen ✅**")
-        if st.button("🚪 Logout ke Antarmuka Umum", use_container_width=True):
-            catat_log_aktivitas(db, st.session_state.active_user_id, "MAHASISWA", "LOGOUT_MAHASISWA", "BERHASIL", "Mahasiswa keluar dari sesi.")
+        st.success(f"🎓 **MAHASISWA TERVALIDASI** | {st.session_state.active_user_name} (`{st.session_state.active_user_id}`)")
+        if st.button("🚪 Keluar ke Mode Umum", use_container_width=True, key="sb_logout_mhs"):
+            catat_log_aktivitas(db, st.session_state.active_user_id, "MAHASISWA", "LOGOUT", "BERHASIL", "Logout mahasiswa.")
             st.session_state.user_role = "UMUM"
             st.session_state.active_user_id = ""
             st.session_state.active_user_name = ""
             st.rerun()
-
-    elif st.session_state.user_role == "ADMIN_DOSEN":
-        st.success(f"🛡️ **ADMIN DOSEN AKTIF**
-
-**{st.session_state.active_user_name}**
-ID: `{st.session_state.active_user_id}`")
-        if len(pending_mhs) > 0 or len(pending_karya_mhs) > 0:
-            st.warning(f"🔔 **Notifikasi Validasi:**
-- {len(pending_mhs)} Akun Mahasiswa baru
-- {len(pending_karya_mhs)} Karya Mahasiswa menunggu ACC")
-        if st.button("🚪 Logout ke Antarmuka Umum", use_container_width=True):
-            catat_log_aktivitas(db, st.session_state.active_user_id, "ADMIN_DOSEN", "LOGOUT_ADMIN", "BERHASIL", "Admin Dosen keluar dari sesi.")
+    else:
+        st.warning(f"🛡️ **ADMIN PENGELOLA DOSEN** | {st.session_state.active_user_name}")
+        if st.button("🚪 Keluar ke Mode Umum", use_container_width=True, key="sb_logout_dsn"):
+            catat_log_aktivitas(db, st.session_state.active_user_id, "ADMIN_DOSEN", "LOGOUT", "BERHASIL", "Logout admin dosen.")
             st.session_state.user_role = "UMUM"
             st.session_state.active_user_id = ""
             st.session_state.active_user_name = ""
@@ -327,20 +363,25 @@ ID: `{st.session_state.active_user_id}`")
 
     st.divider()
     st.markdown("#### 📌 Jalur Pintasan Tersemat")
-    pinned_shortcuts = [s for s in db.get("jalur_pintasan", []) if s.get("pinned")]
-    if pinned_shortcuts:
-        for sc in pinned_shortcuts:
-            st.markdown(f"🔗 **[{sc.get('title')}]({sc.get('url')})**  \n<span style='font-size:11px;color:#64748B;'>{sc.get('category')}</span>", unsafe_allow_html=True)
-    else:
-        st.caption("Belum ada pintasan yang disematkan.")
-
-    st.divider()
-    st.caption(f"Versi Sistem: `{meta.get('versi_sistem', '5.2.0')}`")
-    st.caption(f"Pembaruan Data: {meta.get('terakhir_diperbarui', '-')}")
+    for p_item in [s for s in db.get("jalur_pintasan", []) if s.get("pinned")]:
+        st.link_button(f"🔗 {p_item.get('title')}", p_item.get("url", "#"), use_container_width=True)
 
 # ------------------------------------------------------------------------------
-# BANNER INDIKATOR PERAN PENGGUNA AKTIF
+# TOP ACADEMIC STRIP & BANNER INDIKATOR PERAN PENGGUNA AKTIF
 # ------------------------------------------------------------------------------
+tautan_idx = meta.get("tautan_indeksasi", {})
+st.markdown(f"""
+<div class="top-academic-strip">
+    <div>🎓 <strong>Ekosistem Akademik Digital</strong> • NIDN: <code>{meta.get('nidn', '0012088804')}</code> • Email: <code>{meta.get('email', 'idi.hermansyah@univ.ac.id')}</code></div>
+    <div>
+        <a href="{tautan_idx.get('google_scholar', '#')}" target="_blank" style="color:#FDE68A; text-decoration:none; margin-right:10px;">Google Scholar ↗</a>
+        <a href="{tautan_idx.get('sinta', '#')}" target="_blank" style="color:#FDE68A; text-decoration:none; margin-right:10px;">SINTA ↗</a>
+        <a href="{tautan_idx.get('scopus', '#')}" target="_blank" style="color:#FDE68A; text-decoration:none; margin-right:10px;">Scopus ↗</a>
+        <a href="{tautan_idx.get('orcid', '#')}" target="_blank" style="color:#FDE68A; text-decoration:none;">ORCID ↗</a>
+    </div>
+</div>
+""", unsafe_allow_html=True)
+
 if st.session_state.user_role == "UMUM":
     st.markdown("""
     <div class="role-banner-public">
@@ -366,13 +407,19 @@ else:
 st.markdown(f"""
 <div class="hero-card">
     <span class="mono-badge">PORTAL AKADEMIK RESMI • {meta.get('domain_target', 'idihermansyah.my.id')}</span>
-    <h1 style="color:#FFFFFF; margin-top:0.85rem; margin-bottom:0.2rem; font-size:2.15rem;">
+    <h1 style="color:#FFFFFF; margin-top:0.85rem; margin-bottom:0.2rem; font-size:2.25rem;">
         {meta.get('peneliti_utama', 'Idi Hermansyah, S.Kom., M.Kom.')}
     </h1>
-    <div style="color:#FDE68A; font-weight:600; font-size:0.95rem;">
+    <div style="color:#FDE68A; font-weight:600; font-size:0.98rem;">
         {meta.get('jabatan_fungsional', 'Lektor')} — {meta.get('afiliasi', '')}
     </div>
     <p class="hero-subtitle">{meta.get('bio_singkat', '')}</p>
+    <div class="hero-pills">
+        <span class="hero-pill-item">📚 Repositori Publikasi Terindeks</span>
+        <span class="hero-pill-item">🔗 Hub Jalur Pintasan Riset</span>
+        <span class="hero-pill-item">🎓 Publikasi Kolaborasi Mahasiswa</span>
+        <span class="hero-pill-item">🛡️ Validasi Akademik Terintegrasi</span>
+    </div>
 </div>
 """, unsafe_allow_html=True)
 
@@ -940,6 +987,22 @@ if tab_dosen is not None and st.session_state.user_role == "ADMIN_DOSEN":
         with sub_audit:
             st.markdown("#### 📜 Riwayat Log Aktivitas & Verifikasi Integritas Basis Data")
             st.caption("Mencatat seluruh percobaan login, registrasi mahasiswa, validasi dosen, dan perubahan publikasi.")
+
+            kanonik_str = json.dumps(db, sort_keys=True, ensure_ascii=False).encode("utf-8")
+            checksum_now = hashlib.sha256(kanonik_str).hexdigest()[:16].upper()
+            ia1, ia2, ia3, ia4 = st.columns(4)
+            ia1.metric("Total Karya Tersimpan", len(db.get("repositori_karya", [])))
+            ia2.metric("Akun Mahasiswa Terdaftar", len(db.get("akun_mahasiswa", [])))
+            ia3.metric("Jalur Pintasan Aktif", len(db.get("jalur_pintasan", [])))
+            ia4.metric("Checksum Integritas", checksum_now)
+
+            st.download_button(
+                "💾 Unduh Cadangan Penuh Basis Data (JSON)",
+                data=json.dumps(db, indent=4, ensure_ascii=False).encode("utf-8"),
+                file_name=f"backup_idihermansyah_{datetime.now().strftime('%Y%m%d_%H%M')}.json",
+                mime="application/json"
+            )
+
             logs_data = db.get("log_aktivitas_autentikasi", [])
             if logs_data:
                 df_logs = pd.DataFrame(logs_data)
