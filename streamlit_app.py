@@ -50,9 +50,20 @@ code, pre {
 }
 .top-academic-bar a {
     color: #FDE68A;
+    background: rgba(253, 230, 138, 0.1);
+    border: 1px solid rgba(253, 230, 138, 0.28);
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
     text-decoration: none;
     font-weight: 600;
-    margin-left: 0.85rem;
+    margin-left: 0.45rem;
+    display: inline-block;
+    transition: all 0.2s ease;
+}
+.top-academic-bar a:hover {
+    background: rgba(253, 230, 138, 0.24);
+    border-color: #FDE68A;
+    color: #FFFFFF;
 }
 
 .hero-card {
@@ -161,7 +172,7 @@ code, pre {
 # ==============================================================================
 def dapatkan_schema_default() -> dict:
     return {
-        "schema_version": "4.2.0",
+        "schema_version": "4.3.0",
         "last_updated": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         "metadata_penelitian": {
             "domain_target": "idihermansyah.my.id",
@@ -177,7 +188,8 @@ def dapatkan_schema_default() -> dict:
                 "google_scholar": "https://scholar.google.com",
                 "sinta": "https://sinta.kemdikbud.go.id",
                 "scopus": "https://www.scopus.com",
-                "orcid": "https://orcid.org"
+                "orcid": "https://orcid.org",
+                "referensi": "https://garuda.kemdikbud.go.id"
             },
             "metrik_akademik": {"publikasi_ilmiah": 42, "sitasi_scholar": 318, "h_index": 11, "hki_buku": 9}
         },
@@ -185,6 +197,7 @@ def dapatkan_schema_default() -> dict:
         "akun_mahasiswa": [],
         "repositori_karya": [],
         "pengajaran_materi": [],
+        "referensi_jurnal": [],
         "log_aktivitas_autentikasi": []
     }
 
@@ -196,13 +209,26 @@ def validasi_integritas_relasional(payload: dict) -> dict:
             payload[k] = v
 
     nim_terdaftar = {str(m.get("nim", "")).strip() for m in payload.get("akun_mahasiswa", []) if m.get("nim")}
-    for karya in payload.get("repositori_karya", []):
+    for idx, karya in enumerate(payload.get("repositori_karya", []), start=1):
+        karya.setdefault("id", idx)
         karya.setdefault("status_moderasi", "TERBIT")
         nim_karya = str(karya.get("studentNim", "")).strip()
-        if nim_karya and nim_karya in nim_terdaftar:
-            karya["terintegrasi_akun_mhs"] = True
-        else:
-            karya["terintegrasi_akun_mhs"] = False
+        karya["terintegrasi_akun_mhs"] = bool(nim_karya and nim_karya in nim_terdaftar)
+
+    for idx, sc in enumerate(payload.get("jalur_pintasan", []), start=101):
+        sc.setdefault("id", idx)
+        sc.setdefault("pinned", False)
+
+    for idx, mk in enumerate(payload.get("pengajaran_materi", []), start=201):
+        mk.setdefault("id", idx)
+        mk.setdefault("url_rps", "")
+
+    for idx, rf in enumerate(payload.get("referensi_jurnal", []), start=301):
+        rf.setdefault("id", idx)
+        rf.setdefault("indeksasi", "SINTA 2")
+        rf.setdefault("tahun", 2025)
+        rf.setdefault("url_jurnal", "")
+
     return payload
 
 def inisialisasi_database_aman():
@@ -429,6 +455,7 @@ st.markdown(f"""
         <a href="{tautan_ak.get('sinta', '#')}" target="_blank">SINTA ↗</a>
         <a href="{tautan_ak.get('scopus', '#')}" target="_blank">Scopus ↗</a>
         <a href="{tautan_ak.get('orcid', '#')}" target="_blank">ORCID ↗</a>
+        <a href="{tautan_ak.get('referensi', '#')}" target="_blank">REFERENSI ↗</a>
     </div>
 </div>
 
@@ -462,7 +489,8 @@ daftar_tab = [
     "🔗 Jalur Pintasan Website & Karya",
     "📚 Repositori Karya & Publikasi",
     "🎓 Publikasi Jurnal Mahasiswa",
-    "📖 Pengajaran & Materi Kuliah"
+    "📖 Pengajaran & Materi Kuliah",
+    "📖 REFERENSI (JURNAL)"
 ]
 
 if st.session_state.user_role == "UMUM":
@@ -473,10 +501,10 @@ elif st.session_state.user_role == "ADMIN_DOSEN":
     daftar_tab.append(f"🛡️ Ruang Admin Dosen ({len(pending_mhs) + len(pending_karya_mhs)} Pending)")
 
 tabs = st.tabs(daftar_tab)
-tab_pintasan, tab_karya, tab_mhs, tab_ajar = tabs[0], tabs[1], tabs[2], tabs[3]
-tab_auth = tabs[4] if st.session_state.user_role == "UMUM" else None
-tab_ruang_mhs = tabs[4] if st.session_state.user_role == "MAHASISWA" else None
-tab_dosen = tabs[4] if st.session_state.user_role == "ADMIN_DOSEN" else None
+tab_pintasan, tab_karya, tab_mhs, tab_ajar, tab_ref = tabs[0], tabs[1], tabs[2], tabs[3], tabs[4]
+tab_auth = tabs[5] if st.session_state.user_role == "UMUM" else None
+tab_ruang_mhs = tabs[5] if st.session_state.user_role == "MAHASISWA" else None
+tab_dosen = tabs[5] if st.session_state.user_role == "ADMIN_DOSEN" else None
 
 
 # === TAB 1: JALUR PINTASAN KHUSUS WEBSITE & KARYA ===
@@ -571,10 +599,12 @@ with tab_pintasan:
                     ac1, ac2, ac3, ac4 = st.columns([0.6, 2.2, 1.1, 1.1])
                     with ac1:
                         chk = st.checkbox("Pilih", value=(item_id_str in selected_sc_ids), key=f"sc_mgr_cb_{item_id_str}", label_visibility="collapsed")
-                        if chk:
-                            st.session_state["sc_mgr_selected_ids"].add(item_id_str)
-                        else:
-                            st.session_state["sc_mgr_selected_ids"].discard(item_id_str)
+                        if chk != (item_id_str in selected_sc_ids):
+                            if chk:
+                                st.session_state["sc_mgr_selected_ids"].add(item_id_str)
+                            else:
+                                st.session_state["sc_mgr_selected_ids"].discard(item_id_str)
+                            st.rerun()
                     with ac2:
                         st.link_button("Buka Tautan ↗", item.get("url", "#"), use_container_width=True)
                     with ac3:
@@ -715,10 +745,12 @@ with tab_karya:
                 col_chk, col_a, col_b, col_ed, col_dl = st.columns([0.4, 2.3, 1.1, 0.8, 0.8])
                 with col_chk:
                     chk_w = st.checkbox("Pilih", value=(w_id_str in selected_karya_ids), key=f"karya_mgr_cb_{w_id_str}", label_visibility="collapsed")
-                    if chk_w:
-                        st.session_state["karya_mgr_selected_ids"].add(w_id_str)
-                    else:
-                        st.session_state["karya_mgr_selected_ids"].discard(w_id_str)
+                    if chk_w != (w_id_str in selected_karya_ids):
+                        if chk_w:
+                            st.session_state["karya_mgr_selected_ids"].add(w_id_str)
+                        else:
+                            st.session_state["karya_mgr_selected_ids"].discard(w_id_str)
+                        st.rerun()
                 with col_a:
                     with st.expander("📋 Salin Sitasi Format APA (7th Edition)"):
                         apa_text = f"{w.get('authors')} ({w.get('year')}). {w.get('title')}. {w.get('publisher')}. {w.get('doi', '')}".strip()
@@ -865,10 +897,12 @@ with tab_mhs:
                 jc1, jc2, jc3, jc4 = st.columns([0.4, 3, 0.8, 0.8])
                 with jc1:
                     chk_jm = st.checkbox("Pilih", value=(m_id_str in selected_jm_ids), key=f"jm_mgr_cb_{m_id_str}", label_visibility="collapsed")
-                    if chk_jm:
-                        st.session_state["jm_mgr_selected_ids"].add(m_id_str)
-                    else:
-                        st.session_state["jm_mgr_selected_ids"].discard(m_id_str)
+                    if chk_jm != (m_id_str in selected_jm_ids):
+                        if chk_jm:
+                            st.session_state["jm_mgr_selected_ids"].add(m_id_str)
+                        else:
+                            st.session_state["jm_mgr_selected_ids"].discard(m_id_str)
+                        st.rerun()
                 with jc2:
                     with st.expander("📋 Sitasi APA Jurnal Mahasiswa"):
                         st.code(f"{m.get('authors')} ({m.get('year')}). {m.get('title')}. {m.get('publisher')}. {m.get('doi', '')}", language="text")
@@ -991,10 +1025,12 @@ with tab_ajar:
                     mc_a, mc_b, mc_c, mc_d = st.columns([0.5, 2, 1, 1])
                     with mc_a:
                         chk_mk = st.checkbox("Pilih", value=(mk_id_str in selected_mk_ids), key=f"mk_mgr_cb_{mk_id_str}", label_visibility="collapsed")
-                        if chk_mk:
-                            st.session_state["mk_mgr_selected_ids"].add(mk_id_str)
-                        else:
-                            st.session_state["mk_mgr_selected_ids"].discard(mk_id_str)
+                        if chk_mk != (mk_id_str in selected_mk_ids):
+                            if chk_mk:
+                                st.session_state["mk_mgr_selected_ids"].add(mk_id_str)
+                            else:
+                                st.session_state["mk_mgr_selected_ids"].discard(mk_id_str)
+                            st.rerun()
                     with mc_b:
                         if mk.get("url_rps"):
                             st.link_button("📄 Unduh RPS", mk.get("url_rps"), use_container_width=True)
@@ -1032,6 +1068,171 @@ with tab_ajar:
                                 st.rerun()
                 elif mk.get("url_rps"):
                     st.link_button("📄 Unduh RPS & Materi Kuliah ↗", mk.get("url_rps"), use_container_width=True)
+
+
+# === TAB 5: REFERENSI (JURNAL) ===
+with tab_ref:
+    st.subheader("Direktori Referensi Jurnal Ilmiah & Rujukan Publikasi")
+    st.caption("Kumpulan jurnal ilmiah nasional terakreditasi (SINTA) dan internasional bereputasi (Scopus/IEEE) sebagai rujukan riset dosen & mahasiswa.")
+
+    if st.session_state.user_role in ["ADMIN_DOSEN", "MAHASISWA"]:
+        with st.expander("➕ Input Referensi (Jurnal) Baru", expanded=False):
+            with st.form("form_tab_ref_jurnal_baru", clear_on_submit=True):
+                rf1, rf2, rf3 = st.columns([2, 1, 0.8])
+                rf_judul = rf1.text_input("Nama Lengkap Jurnal Ilmiah *", placeholder="Contoh: Jurnal Ilmu Komputer dan Informasi (JIKI)")
+                rf_indeks = rf2.selectbox("Indeksasi / Akreditasi", ["SINTA 1", "SINTA 2", "SINTA 3", "SINTA 4", "Scopus Q1", "Scopus Q2", "Scopus Q3/Q4", "DOAJ / Garuda"])
+                rf_tahun = rf3.number_input("Tahun Rujukan", min_value=2015, max_value=2035, value=datetime.now().year)
+                rf4, rf5, rf6 = st.columns([1, 1.4, 1])
+                rf_singkat = rf4.text_input("Singkatan / Akromim", placeholder="JIKI - UI")
+                rf_penerbit = rf5.text_input("Penerbit / Institusi Pengelola *", placeholder="Universitas Indonesia")
+                rf_issn = rf6.text_input("ISSN / E-ISSN", placeholder="2088-7051")
+                rf_url = st.text_input("Tautan OJS / Laman Resmi Jurnal (https://...) *")
+                rf_bidang = st.text_input("Bidang Fokus / Scope Jurnal", placeholder="Artificial Intelligence, Software Engineering, Sistem Informasi")
+                rf_catatan = st.text_area("Catatan Rekomendasi / Panduan Submit")
+                if st.form_submit_button("Simpan Referensi Jurnal", type="primary"):
+                    if rf_judul.strip() and rf_penerbit.strip():
+                        clean_ref_url = rf_url.strip() if not rf_url.strip() or rf_url.strip().startswith(("http://", "https://")) else f"https://{rf_url.strip()}"
+                        db["referensi_jurnal"].insert(0, {
+                            "id": int(datetime.now().timestamp() * 1000),
+                            "judul_jurnal": rf_judul.strip(),
+                            "singkatan": rf_singkat.strip() or rf_judul.strip()[:18],
+                            "indeksasi": rf_indeks,
+                            "penerbit": rf_penerbit.strip(),
+                            "issn": rf_issn.strip(),
+                            "tahun": int(rf_tahun),
+                            "url_jurnal": clean_ref_url,
+                            "bidang_fokus": rf_bidang.strip(),
+                            "catatan": rf_catatan.strip()
+                        })
+                        catat_log_aktivitas(db, st.session_state.active_user_id, st.session_state.user_role, "TAMBAH_REFERENSI_JURNAL", "BERHASIL", f"Menambahkan referensi jurnal: {rf_judul.strip()[:45]}")
+                        st.success("Referensi jurnal berhasil ditambahkan dan tersimpan!")
+                        st.rerun()
+                    else:
+                        st.error("Nama jurnal dan penerbit wajib diisi.")
+
+    ref_all = db.get("referensi_jurnal", [])
+    indeks_opts = ["Semua Indeksasi"] + sorted(list({r.get("indeksasi", "") for r in ref_all if r.get("indeksasi")}))
+    rf_f1, rf_f2, rf_f3 = st.columns([2, 1.1, 1])
+    cari_ref = rf_f1.text_input("Cari Referensi Jurnal:", placeholder="Cari nama jurnal, penerbit, ISSN, atau bidang fokus...")
+    filter_indeks = rf_f2.selectbox("Filter Indeksasi:", indeks_opts)
+    with rf_f3:
+        st.write("")
+        st.write("")
+        df_ref_exp = pd.DataFrame(ref_all)
+        if not df_ref_exp.empty:
+            st.download_button(
+                "📥 Unduh Daftar (CSV)",
+                data=df_ref_exp.to_csv(index=False).encode("utf-8"),
+                file_name="referensi_jurnal_idihermansyah.csv",
+                mime="text/csv",
+                use_container_width=True
+            )
+
+    ref_list = [
+        r for r in ref_all
+        if (filter_indeks == "Semua Indeksasi" or r.get("indeksasi") == filter_indeks)
+        and (
+            cari_ref.lower() in r.get("judul_jurnal", "").lower()
+            or cari_ref.lower() in r.get("singkatan", "").lower()
+            or cari_ref.lower() in r.get("penerbit", "").lower()
+            or cari_ref.lower() in r.get("issn", "").lower()
+            or cari_ref.lower() in r.get("bidang_fokus", "").lower()
+        )
+    ]
+
+    selected_ref_ids = set()
+    if st.session_state.user_role == "ADMIN_DOSEN" and ref_list:
+        selected_ref_ids, aksi_ref = render_toolbar_seleksi("ref_mgr", ref_list, "referensi jurnal")
+        if aksi_ref == "BULK_DELETE" and selected_ref_ids:
+            db["referensi_jurnal"] = [r for r in db["referensi_jurnal"] if str(r.get("id")) not in selected_ref_ids]
+            st.session_state["ref_mgr_selected_ids"] = set()
+            catat_log_aktivitas(db, st.session_state.active_user_id, "ADMIN_DOSEN", "HAPUS_MASSAL_REF", "BERHASIL", f"Menghapus {len(selected_ref_ids)} referensi jurnal.")
+            st.rerun()
+
+    if not ref_list:
+        st.info("Tidak ditemukan referensi jurnal yang sesuai dengan kriteria pencarian atau filter.")
+    else:
+        for rf in ref_list:
+            rf_id_str = str(rf.get("id"))
+            st.markdown(f"""
+            <div class="elegant-card" style="border-left: 4px solid #0F294A;">
+                <div style="margin-bottom:0.45rem;">
+                    <span class="badge-web">{rf.get('indeksasi', 'SINTA')}</span>
+                    <span class="badge-cat">{rf.get('singkatan', '')}</span>
+                    <span class="badge-cat">ISSN: {rf.get('issn', '-')}</span>
+                    <span class="badge-cat">Tahun {rf.get('tahun', 2025)}</span>
+                </div>
+                <h4 style="margin:0.25rem 0 0.3rem 0; color:#0F172A; font-size:1.05rem;">{rf.get('judul_jurnal')}</h4>
+                <div style="font-size:0.82rem; font-weight:600; color:#0F294A; margin-bottom:0.25rem;">Penerbit: {rf.get('penerbit')}</div>
+                <div style="font-size:0.81rem; font-weight:600; color:#334155; margin-bottom:0.4rem;">Fokus & Scope: {rf.get('bidang_fokus', '-')}</div>
+                <p style="font-size:0.83rem; color:#475569; line-height:1.55; margin-bottom:0;">{rf.get('catatan', '')}</p>
+            </div>
+            """, unsafe_allow_html=True)
+
+            if st.session_state.user_role == "ADMIN_DOSEN":
+                rc1, rc2, rc3, rc4, rc5 = st.columns([0.4, 2.2, 1.1, 0.8, 0.8])
+                with rc1:
+                    chk_rf = st.checkbox("Pilih", value=(rf_id_str in selected_ref_ids), key=f"ref_mgr_cb_{rf_id_str}", label_visibility="collapsed")
+                    if chk_rf != (rf_id_str in selected_ref_ids):
+                        if chk_rf:
+                            st.session_state["ref_mgr_selected_ids"].add(rf_id_str)
+                        else:
+                            st.session_state["ref_mgr_selected_ids"].discard(rf_id_str)
+                        st.rerun()
+                with rc2:
+                    with st.expander("📋 Salin Rujukan Jurnal"):
+                        st.code(f"{rf.get('judul_jurnal')} ({rf.get('indeksasi')}). Penerbit: {rf.get('penerbit')}. ISSN: {rf.get('issn')}. URL: {rf.get('url_jurnal')}", language="text")
+                with rc3:
+                    if rf.get("url_jurnal"):
+                        st.link_button("🌐 Kunjungi OJS ↗", rf.get("url_jurnal"), use_container_width=True)
+                with rc4:
+                    if st.button("✏️ Edit", key=f"edit_ref_{rf_id_str}", use_container_width=True):
+                        st.session_state["editing_ref_id"] = rf.get("id")
+                with rc5:
+                    if st.button("🗑️ Hapus", key=f"del_ref_{rf_id_str}", use_container_width=True):
+                        db["referensi_jurnal"] = [x for x in db["referensi_jurnal"] if x.get("id") != rf.get("id")]
+                        catat_log_aktivitas(db, st.session_state.active_user_id, "ADMIN_DOSEN", "HAPUS_REF", "BERHASIL", f"Menghapus referensi jurnal: {rf.get('judul_jurnal')[:45]}")
+                        st.rerun()
+
+                if st.session_state.get("editing_ref_id") == rf.get("id"):
+                    with st.form(f"form_edit_ref_{rf_id_str}"):
+                        st.markdown("**Edit Referensi (Jurnal)**")
+                        er_jdl = st.text_input("Nama Lengkap Jurnal", value=rf.get("judul_jurnal", ""))
+                        er_c1, er_c2, er_c3 = st.columns([1.2, 1, 0.8])
+                        ind_list = ["SINTA 1", "SINTA 2", "SINTA 3", "SINTA 4", "Scopus Q1", "Scopus Q2", "Scopus Q3/Q4", "DOAJ / Garuda"]
+                        er_ind = er_c1.selectbox("Indeksasi", ind_list, index=ind_list.index(rf.get("indeksasi")) if rf.get("indeksasi") in ind_list else 0)
+                        er_sng = er_c2.text_input("Singkatan", value=rf.get("singkatan", ""))
+                        er_thn = er_c3.number_input("Tahun", min_value=2015, max_value=2035, value=int(rf.get("tahun", 2025)))
+                        er_pnb = st.text_input("Penerbit", value=rf.get("penerbit", ""))
+                        er_isn = st.text_input("ISSN / E-ISSN", value=rf.get("issn", ""))
+                        er_url = st.text_input("URL OJS / Jurnal", value=rf.get("url_jurnal", ""))
+                        er_bdg = st.text_input("Bidang Fokus", value=rf.get("bidang_fokus", ""))
+                        er_cat = st.text_area("Catatan Rekomendasi", value=rf.get("catatan", ""))
+                        rb1, rb2 = st.columns(2)
+                        if rb1.form_submit_button("💾 Simpan Perubahan", type="primary", use_container_width=True):
+                            rf["judul_jurnal"] = er_jdl.strip()
+                            rf["indeksasi"] = er_ind
+                            rf["singkatan"] = er_sng.strip()
+                            rf["tahun"] = int(er_thn)
+                            rf["penerbit"] = er_pnb.strip()
+                            rf["issn"] = er_isn.strip()
+                            rf["url_jurnal"] = er_url.strip()
+                            rf["bidang_fokus"] = er_bdg.strip()
+                            rf["catatan"] = er_cat.strip()
+                            st.session_state["editing_ref_id"] = None
+                            catat_log_aktivitas(db, st.session_state.active_user_id, "ADMIN_DOSEN", "EDIT_REF", "BERHASIL", f"Mengedit referensi jurnal: {er_jdl.strip()[:45]}")
+                            st.rerun()
+                        if rb2.form_submit_button("Batal", use_container_width=True):
+                            st.session_state["editing_ref_id"] = None
+                            st.rerun()
+            else:
+                rc_pub1, rc_pub2 = st.columns([3, 1])
+                with rc_pub1:
+                    with st.expander("📋 Salin Rujukan Jurnal"):
+                        st.code(f"{rf.get('judul_jurnal')} ({rf.get('indeksasi')}). Penerbit: {rf.get('penerbit')}. ISSN: {rf.get('issn')}. URL: {rf.get('url_jurnal')}", language="text")
+                with rc_pub2:
+                    if rf.get("url_jurnal"):
+                        st.link_button("🌐 Kunjungi OJS ↗", rf.get("url_jurnal"), use_container_width=True)
 
 
 # === TAB KHUSUS ANTARMUKA UMUM: REGISTRASI MAHASISWA & LOGIN ===
@@ -1274,10 +1475,12 @@ if tab_dosen is not None and st.session_state.user_role == "ADMIN_DOSEN":
                     b_chk, b_col1, b_col2, b_col3, b_col4 = st.columns([0.4, 1.1, 1.1, 1.0, 1.0])
                     with b_chk:
                         chk_m = st.checkbox("Pilih", value=(nim_str in selected_mhs_nims), key=f"adm_mhs_mgr_cb_{nim_str}", label_visibility="collapsed")
-                        if chk_m:
-                            st.session_state["adm_mhs_mgr_selected_ids"].add(nim_str)
-                        else:
-                            st.session_state["adm_mhs_mgr_selected_ids"].discard(nim_str)
+                        if chk_m != (nim_str in selected_mhs_nims):
+                            if chk_m:
+                                st.session_state["adm_mhs_mgr_selected_ids"].add(nim_str)
+                            else:
+                                st.session_state["adm_mhs_mgr_selected_ids"].discard(nim_str)
+                            st.rerun()
                     with b_col1:
                         if st_val != "DISETUJUI" and st.button("✅ Setujui", key=f"acc_mhs_{nim_str}_{idx_m}", type="primary", use_container_width=True):
                             mhs["status_validasi"] = "DISETUJUI"
@@ -1372,10 +1575,12 @@ if tab_dosen is not None and st.session_state.user_role == "ADMIN_DOSEN":
                     ka_chk, ka1, ka2, ka3, ka4 = st.columns([0.4, 1.3, 1.0, 0.9, 0.9])
                     with ka_chk:
                         chk_ak = st.checkbox("Pilih", value=(ak_id_str in selected_antrean_ids), key=f"adm_karya_pending_cb_{ak_id_str}", label_visibility="collapsed")
-                        if chk_ak:
-                            st.session_state["adm_karya_pending_selected_ids"].add(ak_id_str)
-                        else:
-                            st.session_state["adm_karya_pending_selected_ids"].discard(ak_id_str)
+                        if chk_ak != (ak_id_str in selected_antrean_ids):
+                            if chk_ak:
+                                st.session_state["adm_karya_pending_selected_ids"].add(ak_id_str)
+                            else:
+                                st.session_state["adm_karya_pending_selected_ids"].discard(ak_id_str)
+                            st.rerun()
                     with ka1:
                         if st.button("✅ Validasi & Terbitkan", key=f"acc_karya_{ak_id_str}_{idx_ak}", type="primary", use_container_width=True):
                             ak["status_moderasi"] = "TERBIT"
@@ -1489,6 +1694,14 @@ if tab_dosen is not None and st.session_state.user_role == "ADMIN_DOSEN":
                     p_aff = st.text_input("Afiliasi / Fakultas & Perguruan Tinggi", value=meta.get("afiliasi", ""))
                     p_eml = st.text_input("Email Akademik", value=meta.get("email", ""))
                     p_bio = st.text_area("Ringkasan Kepakaran & Profil", value=meta.get("bio_singkat", ""))
+                    st.markdown("**Tautan Indeksasi Akademik**")
+                    idx_c1, idx_c2 = st.columns(2)
+                    p_gs = idx_c1.text_input("URL Google Scholar", value=tautan_ak.get("google_scholar", "https://scholar.google.com"))
+                    p_sinta = idx_c2.text_input("URL SINTA", value=tautan_ak.get("sinta", "https://sinta.kemdikbud.go.id"))
+                    idx_c3, idx_c4 = st.columns(2)
+                    p_scopus = idx_c3.text_input("URL Scopus", value=tautan_ak.get("scopus", "https://www.scopus.com"))
+                    p_orcid = idx_c4.text_input("URL ORCID", value=tautan_ak.get("orcid", "https://orcid.org"))
+                    p_ref = st.text_input("URL REFERENSI (Garuda / Repositori / Referensi Ilmiah)", value=tautan_ak.get("referensi", "https://garuda.kemdikbud.go.id"))
                     st.divider()
                     p_user = st.text_input("ID / Username Login Dosen", value=meta.get("username_dosen", "idihermansyah"))
                     new_pin = st.text_input("PIN Keamanan Baru (Kosongkan jika tidak ingin mengubah)", type="password")
@@ -1500,6 +1713,13 @@ if tab_dosen is not None and st.session_state.user_role == "ADMIN_DOSEN":
                         meta["afiliasi"] = p_aff.strip()
                         meta["email"] = p_eml.strip()
                         meta["bio_singkat"] = p_bio.strip()
+                        meta.setdefault("tautan_akademik", {}).update({
+                            "google_scholar": p_gs.strip(),
+                            "sinta": p_sinta.strip(),
+                            "scopus": p_scopus.strip(),
+                            "orcid": p_orcid.strip(),
+                            "referensi": p_ref.strip()
+                        })
                         if p_user.strip():
                             meta["username_dosen"] = p_user.strip()
                             st.session_state.active_user_id = p_user.strip()

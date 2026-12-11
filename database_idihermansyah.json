@@ -1,6 +1,6 @@
 {
-    "schema_version": "4.0.0",
-    "last_updated": "2026-12-11 14:20:33",
+    "schema_version": "4.3.0",
+    "last_updated": "2026-12-11 15:00:22",
     "metadata_penelitian": {
         "judul_penelitian": "Pengembangan Portal Akademik, Repositori Karya Ilmiah, dan Kolaborasi Mahasiswa Berbasis Web (idihermansyah.my.id)",
         "domain_target": "idihermansyah.my.id",
@@ -17,6 +17,7 @@
             "sinta": "https://sinta.kemdikbud.go.id",
             "scopus": "https://www.scopus.com",
             "orcid": "https://orcid.org",
+            "referensi": "https://garuda.kemdikbud.go.id",
             "github": "https://github.com/idihermansyah"
         },
         "metrik_akademik": {
@@ -87,7 +88,7 @@
             "judul_riset": "Klasifikasi Sentimen Ulasan Layanan Akademik Menggunakan IndoBERT",
             "password_hash": "eb67db6839be4d7309b3a070101dc9756e443291a945df9d0b8afa433678cb44",
             "status_validasi": "MENUNGGU_VALIDASI",
-            "tanggal_daftar": "2026-12-11 14:20:33",
+            "tanggal_daftar": "2026-12-11 15:00:22",
             "divalidasi_oleh": "",
             "tanggal_validasi": ""
         }
@@ -179,9 +180,47 @@
             "deskripsi": "Analisis asimtotik, struktur pohon, graf, hashing, dan pemrograman dinamis."
         }
     ],
+    "referensi_jurnal": [
+        {
+            "id": 301,
+            "judul_jurnal": "Jurnal Ilmu Komputer dan Informasi (JIKI)",
+            "singkatan": "JIKI - UI",
+            "indeksasi": "SINTA 1 / Scopus",
+            "penerbit": "Fakultas Ilmu Komputer Universitas Indonesia",
+            "issn": "2088-7051",
+            "tahun": 2025,
+            "url_jurnal": "https://jiki.cs.ui.ac.id",
+            "bidang_fokus": "Artificial Intelligence, NLP, & Software Engineering",
+            "catatan": "Rujukan utama publikasi nasional bereputasi bidang ilmu komputer."
+        },
+        {
+            "id": 302,
+            "judul_jurnal": "Jurnal Teknologi Informasi dan Ilmu Komputer (JTIIK)",
+            "singkatan": "JTIIK - UB",
+            "indeksasi": "SINTA 2",
+            "penerbit": "Fakultas Ilmu Komputer Universitas Brawijaya",
+            "issn": "2528-6579",
+            "tahun": 2025,
+            "url_jurnal": "https://jtiik.ub.ac.id",
+            "bidang_fokus": "Sistem Informasi, Jaringan Komputer, & Data Science",
+            "catatan": "Direkomendasikan untuk luaran artikel ilmiah skripsi mahasiswa bimbingan."
+        },
+        {
+            "id": 303,
+            "judul_jurnal": "IEEE Access (Open Access Multidisciplinary Journal)",
+            "singkatan": "IEEE Access",
+            "indeksasi": "Scopus Q1",
+            "penerbit": "Institute of Electrical and Electronics Engineers (IEEE)",
+            "issn": "2169-3536",
+            "tahun": 2025,
+            "url_jurnal": "https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=6287639",
+            "bidang_fokus": "Computational Intelligence & Applied Computing",
+            "catatan": "Referensi jurnal internasional bereputasi untuk kolaborasi riset hibah."
+        }
+    ],
     "log_aktivitas_autentikasi": [
         {
-            "waktu": "2026-12-11 14:20:33",
+            "waktu": "2026-12-11 15:00:22",
             "aktor": "SYSTEM_INIT",
             "peran": "SYSTEM",
             "aksi": "INISIALISASI_DATABASE",
