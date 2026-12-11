@@ -1,5 +1,6 @@
 import os
 import json
+import base64
 import hashlib
 import pandas as pd
 import streamlit as st
@@ -163,6 +164,36 @@ code, pre {
     border-radius: 6px;
     margin-left: 0.35rem;
 }
+.avatar-hero {
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #FDE68A;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    background: #1E3A8A;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Lora', serif;
+    font-size: 2.1rem;
+    font-weight: 700;
+    color: #FDE68A;
+}
+.avatar-small {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #0F294A;
+    background: #E2E8F0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    color: #0F294A;
+    font-size: 1.05rem;
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -170,6 +201,19 @@ code, pre {
 # ==============================================================================
 # FUNGSI PENYIMPANAN ATOMIK, AUTENTIKASI 3-PERAN, & SELEKSI MASSAL (CHECKLIST ALL)
 # ==============================================================================
+def konversi_upload_ke_base64(uploaded_file) -> str:
+    """Mengonversi berkas gambar unggahan (JPG/PNG/WEBP) menjadi Data URI Base64."""
+    if uploaded_file is None:
+        return ""
+    raw_bytes = uploaded_file.getvalue()
+    mime = uploaded_file.type or "image/png"
+    b64_str = base64.b64encode(raw_bytes).decode("utf-8")
+    return f"data:{mime};base64,{b64_str}"
+
+def dapatkan_inisial(nama: str) -> str:
+    bagian = [p[0].upper() for p in (nama or "ID").split() if p and p[0].isalpha()]
+    return "".join(bagian[:2]) or "ID"
+
 def dapatkan_schema_default() -> dict:
     return {
         "schema_version": "4.3.0",
@@ -183,6 +227,7 @@ def dapatkan_schema_default() -> dict:
             "email": "idi.hermansyah@univ.ac.id",
             "username_dosen": "idihermansyah",
             "pin_dosen_hash": hashlib.sha256("123456".encode()).hexdigest(),
+            "foto_profil_base64": "",
             "bio_singkat": "Portal akademik resmi, repositori karya ilmiah, dan ruang kolaborasi riset mahasiswa bimbingan.",
             "tautan_akademik": {
                 "google_scholar": "https://scholar.google.com",
@@ -367,8 +412,18 @@ karya_publik = [k for k in db.get("repositori_karya", []) if k.get("status_moder
 # SIDEBAR: IDENTITAS, PINTASAN TERSEMAT, & PORTAL LOGIN 3-PERAN
 # ==============================================================================
 with st.sidebar:
-    st.markdown(f"### 🌐 `{meta.get('domain_target', 'idihermansyah.my.id')}`")
-    st.caption(f"{meta.get('peneliti_utama')} • {meta.get('jabatan_fungsional', 'Dosen')}")
+    foto_dosen_sb = meta.get("foto_profil_base64", "")
+    if foto_dosen_sb:
+        st.markdown(
+            f"<div style='display:flex; align-items:center; gap:12px; margin-bottom:0.4rem;'>"
+            f"<img src='{foto_dosen_sb}' class='avatar-small'/>"
+            f"<div><div style='font-weight:700; color:#0F294A; font-size:0.95rem;'>🌐 {meta.get('domain_target', 'idihermansyah.my.id')}</div>"
+            f"<div style='font-size:0.75rem; color:#64748B;'>{meta.get('peneliti_utama')}</div></div></div>",
+            unsafe_allow_html=True
+        )
+    else:
+        st.markdown(f"### 🌐 `{meta.get('domain_target', 'idihermansyah.my.id')}`")
+        st.caption(f"{meta.get('peneliti_utama')} • {meta.get('jabatan_fungsional', 'Dosen')}")
     st.divider()
 
     st.markdown("#### 📌 Pintasan Tersemat")
@@ -446,6 +501,14 @@ with st.sidebar:
 # ==============================================================================
 # BILAH AFILIASI AKADEMIK ATAS & HERO BANNER EKSEKUTIF
 # ==============================================================================
+foto_dosen_hero = meta.get("foto_profil_base64", "")
+inisial_dosen = dapatkan_inisial(meta.get("peneliti_utama", "Idi Hermansyah"))
+avatar_hero_html = (
+    f"<img src='{foto_dosen_hero}' class='avatar-hero' alt='Foto Profil Dosen'/>"
+    if foto_dosen_hero
+    else f"<div class='avatar-hero'>{inisial_dosen}</div>"
+)
+
 st.markdown(f"""
 <div class="top-academic-bar">
     <div>🏛️ <strong>{meta.get('afiliasi')}</strong> &nbsp;|&nbsp; NIDN: <code>{meta.get('nidn', '-')}</code></div>
@@ -460,12 +523,17 @@ st.markdown(f"""
 </div>
 
 <div class="hero-card">
-    <div class="domain-pill">🌐 {meta.get('domain_target', 'idihermansyah.my.id')} &nbsp;•&nbsp; Portal Akademik & Repositori Resmi</div>
-    <h1 class="hero-title">{meta.get('peneliti_utama')}</h1>
-    <div style="color:#FDE68A; font-size:0.9rem; font-weight:600; margin-bottom:0.75rem;">
-        {meta.get('jabatan_fungsional', 'Dosen Tetap')} &nbsp;•&nbsp; 📧 {meta.get('email')}
+    <div style="display:flex; align-items:center; gap:1.6rem; flex-wrap:wrap;">
+        <div style="flex-shrink:0;">{avatar_hero_html}</div>
+        <div style="flex:1; min-width:260px;">
+            <div class="domain-pill">🌐 {meta.get('domain_target', 'idihermansyah.my.id')} &nbsp;•&nbsp; Portal Akademik & Repositori Resmi</div>
+            <h1 class="hero-title">{meta.get('peneliti_utama')}</h1>
+            <div style="color:#FDE68A; font-size:0.9rem; font-weight:600; margin-bottom:0.75rem;">
+                {meta.get('jabatan_fungsional', 'Dosen Tetap')} &nbsp;•&nbsp; 📧 {meta.get('email')}
+            </div>
+            <p class="hero-sub">{meta.get('bio_singkat')}</p>
+        </div>
     </div>
-    <p class="hero-sub">{meta.get('bio_singkat')}</p>
 </div>
 """, unsafe_allow_html=True)
 
@@ -1249,6 +1317,7 @@ if tab_auth is not None and st.session_state.user_role == "UMUM":
                 reg_email = st.text_input("Email Akademik / Aktif *", placeholder="nama@mhs.univ.ac.id")
                 reg_jenis_luaran = st.selectbox("Fokus Luaran Bimbingan *", ["Skripsi", "Riset / Penelitian", "Jurnal Ilmiah Mahasiswa"])
                 reg_riset = st.text_input("Judul Skripsi / Riset / Jurnal *", placeholder="Masukkan judul lengkap skripsi, riset, atau artikel jurnal Anda")
+                reg_foto = st.file_uploader("Upload Foto Profil Mahasiswa (Opsional - JPG/PNG/WEBP)", type=["jpg", "jpeg", "png", "webp"], key="reg_mhs_foto_up")
                 reg_pwd = st.text_input("Buat Kata Sandi Akun (Min. 4 karakter) *", type="password")
 
                 if st.form_submit_button("Kirim Permohonan Registrasi Mahasiswa", type="primary", use_container_width=True):
@@ -1264,6 +1333,7 @@ if tab_auth is not None and st.session_state.user_role == "UMUM":
                             "email": reg_email.strip(),
                             "jenis_luaran": reg_jenis_luaran,
                             "judul_riset": reg_riset.strip(),
+                            "foto_profil_base64": konversi_upload_ke_base64(reg_foto),
                             "password_hash": hashlib.sha256(reg_pwd.strip().encode()).hexdigest(),
                             "status_validasi": "MENUNGGU_VALIDASI",
                             "tanggal_daftar": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
@@ -1352,30 +1422,75 @@ if tab_ruang_mhs is not None and st.session_state.user_role == "MAHASISWA":
         with sub_mhs_profil:
             akun_saya = next((m for m in db.get("akun_mahasiswa", []) if m.get("nim") == st.session_state.active_user_id), None)
             if akun_saya:
-                with st.form("form_edit_profil_mahasiswa_sendiri"):
-                    st.markdown("#### Edit Biodata & Kata Sandi Mahasiswa")
-                    st.text_input("Nomor Induk Mahasiswa (NIM)", value=akun_saya.get("nim", ""), disabled=True)
-                    em_nama = st.text_input("Nama Lengkap Mahasiswa", value=akun_saya.get("nama", ""))
-                    prodi_opts = ["Teknik Informatika", "Sistem Informasi", "Ilmu Komputer", "Teknologi Informasi"]
-                    em_prodi = st.selectbox("Program Studi", prodi_opts, index=prodi_opts.index(akun_saya.get("prodi")) if akun_saya.get("prodi") in prodi_opts else 0)
-                    em_email = st.text_input("Email Akademik / Aktif", value=akun_saya.get("email", ""))
-                    luaran_opts = ["Skripsi", "Riset / Penelitian", "Jurnal Ilmiah Mahasiswa"]
-                    em_luaran = st.selectbox("Fokus Luaran Bimbingan", luaran_opts, index=luaran_opts.index(akun_saya.get("jenis_luaran")) if akun_saya.get("jenis_luaran") in luaran_opts else 0)
-                    em_riset = st.text_input("Judul Skripsi / Riset / Jurnal", value=akun_saya.get("judul_riset", ""))
-                    em_pwd_baru = st.text_input("Kata Sandi Baru (Kosongkan jika tidak ingin mengubah)", type="password")
-                    if st.form_submit_button("💾 Simpan Perubahan Profil Mahasiswa", type="primary"):
-                        akun_saya["nama"] = em_nama.strip()
-                        akun_saya["prodi"] = em_prodi
-                        akun_saya["email"] = em_email.strip()
-                        akun_saya["jenis_luaran"] = em_luaran
-                        akun_saya["judul_riset"] = em_riset.strip()
-                        if len(em_pwd_baru.strip()) >= 4:
-                            akun_saya["password_hash"] = hashlib.sha256(em_pwd_baru.strip().encode()).hexdigest()
-                        st.session_state.active_user_name = akun_saya["nama"]
-                        st.session_state.active_user_prodi = akun_saya["prodi"]
-                        catat_log_aktivitas(db, st.session_state.active_user_id, "MAHASISWA", "EDIT_PROFIL_MHS", "BERHASIL", "Mahasiswa memperbarui profil pribadinya.")
-                        st.success("✅ Profil mahasiswa berhasil diperbarui!")
+                if "edit_mode_profil_mhs" not in st.session_state:
+                    st.session_state["edit_mode_profil_mhs"] = False
+
+                st.markdown("#### Kartu Profil & Foto Mahasiswa Bimbingan")
+                fp_m1, fp_m2 = st.columns([0.8, 2.2])
+                with fp_m1:
+                    foto_m_saat_ini = akun_saya.get("foto_profil_base64", "")
+                    if foto_m_saat_ini:
+                        st.markdown(f"<img src='{foto_m_saat_ini}' style='width:96px; height:96px; border-radius:50%; object-fit:cover; border:3px solid #0F294A;'/>", unsafe_allow_html=True)
+                    else:
+                        st.markdown(f"<div style='width:96px; height:96px; border-radius:50%; background:#E2E8F0; color:#0F294A; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:1.5rem; border:2px solid #0F294A;'>{dapatkan_inisial(akun_saya.get('nama', 'MHS'))}</div>", unsafe_allow_html=True)
+                with fp_m2:
+                    up_foto_mhs = st.file_uploader("Upload / Edit Foto Profil Baru (JPG, PNG, WEBP)", type=["jpg", "jpeg", "png", "webp"], key="mhs_self_foto_uploader")
+                    b_mf1, b_mf2, b_mf3 = st.columns([1.2, 1.2, 1.2])
+                    if b_mf1.button("📤 Simpan Foto Profil", key="btn_save_foto_mhs_self", type="primary", use_container_width=True):
+                        if up_foto_mhs is not None:
+                            akun_saya["foto_profil_base64"] = konversi_upload_ke_base64(up_foto_mhs)
+                            catat_log_aktivitas(db, st.session_state.active_user_id, "MAHASISWA", "UPLOAD_FOTO_MHS", "BERHASIL", "Mahasiswa memperbarui foto profil.")
+                            st.success("Foto profil mahasiswa berhasil disimpan!")
+                            st.rerun()
+                        else:
+                            st.warning("Silakan pilih berkas foto terlebih dahulu.")
+                    if akun_saya.get("foto_profil_base64"):
+                        if b_mf2.button("🗑️ Hapus Foto Profil", key="btn_del_foto_mhs_self", use_container_width=True):
+                            akun_saya["foto_profil_base64"] = ""
+                            catat_log_aktivitas(db, st.session_state.active_user_id, "MAHASISWA", "HAPUS_FOTO_MHS", "BERHASIL", "Mahasiswa menghapus foto profil.")
+                            st.success("Foto profil mahasiswa telah dihapus.")
+                            st.rerun()
+                    if b_mf3.button("✏️ Edit Data Profil" if not st.session_state["edit_mode_profil_mhs"] else "✖️ Tutup Form Edit", key="toggle_edit_prof_mhs", use_container_width=True):
+                        st.session_state["edit_mode_profil_mhs"] = not st.session_state["edit_mode_profil_mhs"]
                         st.rerun()
+
+                st.markdown(f"""
+                <div class="elegant-card" style="margin-top:0.8rem;">
+                    <div><strong>NIM:</strong> <code>{akun_saya.get('nim')}</code> &nbsp;|&nbsp; <strong>Status Akun:</strong> <span class="badge-cat">{akun_saya.get('status_validasi')}</span></div>
+                    <div style="margin-top:0.35rem;"><strong>Nama Lengkap:</strong> {akun_saya.get('nama')}</div>
+                    <div><strong>Program Studi:</strong> {akun_saya.get('prodi')} &nbsp;|&nbsp; <strong>Email:</strong> {akun_saya.get('email')}</div>
+                    <div><strong>Fokus Luaran:</strong> {akun_saya.get('jenis_luaran', '-')}</div>
+                    <div><strong>Judul Skripsi / Riset / Jurnal:</strong> {akun_saya.get('judul_riset', '-')}</div>
+                </div>
+                """, unsafe_allow_html=True)
+
+                if st.session_state["edit_mode_profil_mhs"]:
+                    st.divider()
+                    with st.form("form_edit_profil_mahasiswa_sendiri"):
+                        st.markdown("#### Edit Biodata & Kata Sandi Mahasiswa")
+                        st.text_input("Nomor Induk Mahasiswa (NIM)", value=akun_saya.get("nim", ""), disabled=True)
+                        em_nama = st.text_input("Nama Lengkap Mahasiswa", value=akun_saya.get("nama", ""))
+                        prodi_opts = ["Teknik Informatika", "Sistem Informasi", "Ilmu Komputer", "Teknologi Informasi"]
+                        em_prodi = st.selectbox("Program Studi", prodi_opts, index=prodi_opts.index(akun_saya.get("prodi")) if akun_saya.get("prodi") in prodi_opts else 0)
+                        em_email = st.text_input("Email Akademik / Aktif", value=akun_saya.get("email", ""))
+                        luaran_opts = ["Skripsi", "Riset / Penelitian", "Jurnal Ilmiah Mahasiswa"]
+                        em_luaran = st.selectbox("Fokus Luaran Bimbingan", luaran_opts, index=luaran_opts.index(akun_saya.get("jenis_luaran")) if akun_saya.get("jenis_luaran") in luaran_opts else 0)
+                        em_riset = st.text_input("Judul Skripsi / Riset / Jurnal", value=akun_saya.get("judul_riset", ""))
+                        em_pwd_baru = st.text_input("Kata Sandi Baru (Kosongkan jika tidak ingin mengubah)", type="password")
+                        if st.form_submit_button("💾 Simpan Data Profil Mahasiswa", type="primary", use_container_width=True):
+                            akun_saya["nama"] = em_nama.strip()
+                            akun_saya["prodi"] = em_prodi
+                            akun_saya["email"] = em_email.strip()
+                            akun_saya["jenis_luaran"] = em_luaran
+                            akun_saya["judul_riset"] = em_riset.strip()
+                            if len(em_pwd_baru.strip()) >= 4:
+                                akun_saya["password_hash"] = hashlib.sha256(em_pwd_baru.strip().encode()).hexdigest()
+                            st.session_state.active_user_name = akun_saya["nama"]
+                            st.session_state.active_user_prodi = akun_saya["prodi"]
+                            st.session_state["edit_mode_profil_mhs"] = False
+                            catat_log_aktivitas(db, st.session_state.active_user_id, "MAHASISWA", "EDIT_PROFIL_MHS", "BERHASIL", "Mahasiswa memperbarui profil pribadinya.")
+                            st.success("✅ Profil mahasiswa berhasil diperbarui dan tersimpan!")
+                            st.rerun()
 
 
 # === TAB 5: RUANG ADMIN PENGELOLA DOSEN (TAMPIL SETELAH LOGIN ADMIN DOSEN) ===
@@ -1398,9 +1513,10 @@ if tab_dosen is not None and st.session_state.user_role == "ADMIN_DOSEN":
                     am1, am2, am3 = st.columns([1, 1.5, 1.2])
                     n_nim = am1.text_input("NIM *")
                     n_nama = am2.text_input("Nama Lengkap Mahasiswa *")
-                    n_prodi = am3.selectbox("Program Studi", ["Teknik Informatika", "Sistem Informasi", "Ilmu Komputer", "Teknologi Informasi"])
+                    n_prodi = am3.selectbox("Program Studi *", ["Teknik Informatika", "Sistem Informasi", "Ilmu Komputer", "Teknologi Informasi"])
                     n_email = st.text_input("Email Mahasiswa")
                     n_riset = st.text_input("Judul Skripsi / Riset / Jurnal *")
+                    n_foto_m = st.file_uploader("Upload Foto Profil Mahasiswa (Opsional)", type=["jpg", "jpeg", "png", "webp"], key="adm_add_mhs_foto")
                     n_pwd = st.text_input("Kata Sandi Awal *", value="mhs123")
                     if st.form_submit_button("Simpan & Setujui Akun Mahasiswa", type="primary"):
                         if n_nim.strip() and n_nama.strip() and n_riset.strip():
@@ -1411,6 +1527,7 @@ if tab_dosen is not None and st.session_state.user_role == "ADMIN_DOSEN":
                                 "email": n_email.strip(),
                                 "jenis_luaran": "Skripsi / Riset / Jurnal",
                                 "judul_riset": n_riset.strip(),
+                                "foto_profil_base64": konversi_upload_ke_base64(n_foto_m),
                                 "password_hash": hashlib.sha256(n_pwd.strip().encode()).hexdigest(),
                                 "status_validasi": "DISETUJUI",
                                 "tanggal_daftar": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
@@ -1462,14 +1579,23 @@ if tab_dosen is not None and st.session_state.user_role == "ADMIN_DOSEN":
                     nim_str = str(mhs.get("nim"))
                     st_val = mhs.get("status_validasi", "MENUNGGU_VALIDASI")
                     warna_border = "#F59E0B" if st_val == "MENUNGGU_VALIDASI" else ("#10B981" if st_val == "DISETUJUI" else "#EF4444")
+                    foto_mhs_card = mhs.get("foto_profil_base64", "")
+                    av_mhs_html = (
+                        f"<img src='{foto_mhs_card}' class='avatar-small' style='flex-shrink:0;'/>"
+                        if foto_mhs_card
+                        else f"<div class='avatar-small' style='flex-shrink:0;'>{dapatkan_inisial(mhs.get('nama', 'M'))}</div>"
+                    )
                     st.markdown(f"""
-                    <div class="elegant-card" style="border-left: 5px solid {warna_border};">
-                        <div style="display:flex; justify-content:space-between; align-items:center;">
-                            <strong>{mhs.get('nama')} (NIM: {nim_str}) — {mhs.get('prodi')}</strong>
-                            <span class="badge-cat">Status: {st_val}</span>
+                    <div class="elegant-card" style="border-left: 5px solid {warna_border}; display:flex; align-items:center; gap:14px;">
+                        {av_mhs_html}
+                        <div style="flex:1;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+                                <strong>{mhs.get('nama')} (NIM: {nim_str}) — {mhs.get('prodi')}</strong>
+                                <span class="badge-cat">Status: {st_val}</span>
+                            </div>
+                            <div style="font-size:0.82rem; color:#334155; margin-top:0.3rem;"><strong>Judul Skripsi/Riset/Jurnal ({mhs.get('jenis_luaran', 'Riset')}):</strong> {mhs.get('judul_riset')}</div>
+                            <div style="font-size:0.75rem; color:#64748B; margin-top:0.2rem;">Email: {mhs.get('email')} • Daftar: {mhs.get('tanggal_daftar')}</div>
                         </div>
-                        <div style="font-size:0.82rem; color:#334155; margin-top:0.3rem;"><strong>Judul Skripsi/Riset/Jurnal ({mhs.get('jenis_luaran', 'Riset')}):</strong> {mhs.get('judul_riset')}</div>
-                        <div style="font-size:0.75rem; color:#64748B; margin-top:0.2rem;">Email: {mhs.get('email')} • Daftar: {mhs.get('tanggal_daftar')}</div>
                     </div>
                     """, unsafe_allow_html=True)
                     b_chk, b_col1, b_col2, b_col3, b_col4 = st.columns([0.4, 1.1, 1.1, 1.0, 1.0])
@@ -1683,54 +1809,99 @@ if tab_dosen is not None and st.session_state.user_role == "ADMIN_DOSEN":
                         st.error("Judul karya dan nama penerbit wajib diisi.")
 
         with sub_prof:
+            if "edit_mode_profil_dosen" not in st.session_state:
+                st.session_state["edit_mode_profil_dosen"] = True
+            if "edit_mode_profil_mhs_adm" not in st.session_state:
+                st.session_state["edit_mode_profil_mhs_adm"] = True
+
             col_pd1, col_pd2 = st.columns([1.2, 1])
             with col_pd1:
-                with st.form("form_profil_dosen"):
-                    st.markdown("#### Edit Profil Akademik Dosen & Kredensial")
-                    p_nama = st.text_input("Nama Lengkap & Gelar Akademik", value=meta.get("peneliti_utama", ""))
-                    p_jab = st.text_input("Jabatan Fungsional", value=meta.get("jabatan_fungsional", ""))
-                    p_nidn = st.text_input("NIDN", value=meta.get("nidn", ""))
-                    p_dom = st.text_input("Nama Domain Utama", value=meta.get("domain_target", "idihermansyah.my.id"))
-                    p_aff = st.text_input("Afiliasi / Fakultas & Perguruan Tinggi", value=meta.get("afiliasi", ""))
-                    p_eml = st.text_input("Email Akademik", value=meta.get("email", ""))
-                    p_bio = st.text_area("Ringkasan Kepakaran & Profil", value=meta.get("bio_singkat", ""))
-                    st.markdown("**Tautan Indeksasi Akademik**")
-                    idx_c1, idx_c2 = st.columns(2)
-                    p_gs = idx_c1.text_input("URL Google Scholar", value=tautan_ak.get("google_scholar", "https://scholar.google.com"))
-                    p_sinta = idx_c2.text_input("URL SINTA", value=tautan_ak.get("sinta", "https://sinta.kemdikbud.go.id"))
-                    idx_c3, idx_c4 = st.columns(2)
-                    p_scopus = idx_c3.text_input("URL Scopus", value=tautan_ak.get("scopus", "https://www.scopus.com"))
-                    p_orcid = idx_c4.text_input("URL ORCID", value=tautan_ak.get("orcid", "https://orcid.org"))
-                    p_ref = st.text_input("URL REFERENSI (Garuda / Repositori / Referensi Ilmiah)", value=tautan_ak.get("referensi", "https://garuda.kemdikbud.go.id"))
-                    st.divider()
-                    p_user = st.text_input("ID / Username Login Dosen", value=meta.get("username_dosen", "idihermansyah"))
-                    new_pin = st.text_input("PIN Keamanan Baru (Kosongkan jika tidak ingin mengubah)", type="password")
-                    if st.form_submit_button("Simpan Perubahan Profil Dosen", type="primary", use_container_width=True):
-                        meta["peneliti_utama"] = p_nama.strip()
-                        meta["jabatan_fungsional"] = p_jab.strip()
-                        meta["nidn"] = p_nidn.strip()
-                        meta["domain_target"] = p_dom.strip()
-                        meta["afiliasi"] = p_aff.strip()
-                        meta["email"] = p_eml.strip()
-                        meta["bio_singkat"] = p_bio.strip()
-                        meta.setdefault("tautan_akademik", {}).update({
-                            "google_scholar": p_gs.strip(),
-                            "sinta": p_sinta.strip(),
-                            "scopus": p_scopus.strip(),
-                            "orcid": p_orcid.strip(),
-                            "referensi": p_ref.strip()
-                        })
-                        if p_user.strip():
-                            meta["username_dosen"] = p_user.strip()
-                            st.session_state.active_user_id = p_user.strip()
-                        if len(new_pin.strip()) >= 4:
-                            meta["pin_dosen_hash"] = hashlib.sha256(new_pin.strip().encode()).hexdigest()
-                        catat_log_aktivitas(db, st.session_state.active_user_id, "ADMIN_DOSEN", "UPDATE_PROFIL", "BERHASIL", "Memperbarui profil akademik dan kredensial dosen.")
-                        st.success("Profil dan kredensial dosen berhasil diperbarui!")
+                st.markdown("#### Foto Profil Dosen Utama")
+                fd1, fd2 = st.columns([0.8, 2.2])
+                with fd1:
+                    if meta.get("foto_profil_base64"):
+                        st.markdown(f"<img src='{meta.get('foto_profil_base64')}' style='width:96px; height:96px; border-radius:50%; object-fit:cover; border:3px solid #FDE68A; box-shadow:0 4px 12px rgba(0,0,0,0.15);'/>", unsafe_allow_html=True)
+                    else:
+                        st.markdown(f"<div style='width:96px; height:96px; border-radius:50%; background:#0F294A; color:#FDE68A; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:1.5rem; border:3px solid #FDE68A;'>{inisial_dosen}</div>", unsafe_allow_html=True)
+                with fd2:
+                    up_foto_dosen = st.file_uploader("Upload / Edit Foto Profil Dosen (JPG, PNG, WEBP)", type=["jpg", "jpeg", "png", "webp"], key="adm_dosen_foto_up")
+                    bfd1, bfd2, bfd3 = st.columns(3)
+                    if bfd1.button("📤 Simpan Foto", key="btn_save_foto_dosen", type="primary", use_container_width=True):
+                        if up_foto_dosen is not None:
+                            meta["foto_profil_base64"] = konversi_upload_ke_base64(up_foto_dosen)
+                            catat_log_aktivitas(db, st.session_state.active_user_id, "ADMIN_DOSEN", "UPLOAD_FOTO_DOSEN", "BERHASIL", "Memperbarui foto profil utama dosen.")
+                            st.success("Foto profil dosen berhasil diperbarui!")
+                            st.rerun()
+                        else:
+                            st.warning("Pilih berkas foto dosen terlebih dahulu.")
+                    if meta.get("foto_profil_base64"):
+                        if bfd2.button("🗑️ Hapus Foto", key="btn_del_foto_dosen", use_container_width=True):
+                            meta["foto_profil_base64"] = ""
+                            catat_log_aktivitas(db, st.session_state.active_user_id, "ADMIN_DOSEN", "HAPUS_FOTO_DOSEN", "BERHASIL", "Menghapus foto profil utama dosen.")
+                            st.success("Foto profil dosen telah dihapus.")
+                            st.rerun()
+                    if bfd3.button("✏️ Edit Profil" if not st.session_state["edit_mode_profil_dosen"] else "👁️ Ringkasan", key="btn_toggle_edit_dosen", use_container_width=True):
+                        st.session_state["edit_mode_profil_dosen"] = not st.session_state["edit_mode_profil_dosen"]
                         st.rerun()
 
+                st.divider()
+                if not st.session_state["edit_mode_profil_dosen"]:
+                    st.markdown(f"""
+                    <div class="elegant-card">
+                        <h4 style="margin-top:0;">{meta.get('peneliti_utama')}</h4>
+                        <div><strong>Jabatan:</strong> {meta.get('jabatan_fungsional')} &nbsp;|&nbsp; <strong>NIDN:</strong> <code>{meta.get('nidn')}</code></div>
+                        <div><strong>Domain:</strong> <code>{meta.get('domain_target')}</code> &nbsp;|&nbsp; <strong>Email:</strong> {meta.get('email')}</div>
+                        <div><strong>Afiliasi:</strong> {meta.get('afiliasi')}</div>
+                        <p style="font-size:0.83rem; color:#475569; margin-top:0.5rem;">{meta.get('bio_singkat')}</p>
+                    </div>
+                    """, unsafe_allow_html=True)
+                else:
+                    with st.form("form_profil_dosen"):
+                        st.markdown("#### Edit Profil Akademik Dosen & Kredensial")
+                        p_nama = st.text_input("Nama Lengkap & Gelar Akademik", value=meta.get("peneliti_utama", ""))
+                        p_jab = st.text_input("Jabatan Fungsional", value=meta.get("jabatan_fungsional", ""))
+                        p_nidn = st.text_input("NIDN", value=meta.get("nidn", ""))
+                        p_dom = st.text_input("Nama Domain Utama", value=meta.get("domain_target", "idihermansyah.my.id"))
+                        p_aff = st.text_input("Afiliasi / Fakultas & Perguruan Tinggi", value=meta.get("afiliasi", ""))
+                        p_eml = st.text_input("Email Akademik", value=meta.get("email", ""))
+                        p_bio = st.text_area("Ringkasan Kepakaran & Profil", value=meta.get("bio_singkat", ""))
+                        st.markdown("**Tautan Indeksasi Akademik**")
+                        idx_c1, idx_c2 = st.columns(2)
+                        p_gs = idx_c1.text_input("URL Google Scholar", value=tautan_ak.get("google_scholar", "https://scholar.google.com"))
+                        p_sinta = idx_c2.text_input("URL SINTA", value=tautan_ak.get("sinta", "https://sinta.kemdikbud.go.id"))
+                        idx_c3, idx_c4 = st.columns(2)
+                        p_scopus = idx_c3.text_input("URL Scopus", value=tautan_ak.get("scopus", "https://www.scopus.com"))
+                        p_orcid = idx_c4.text_input("URL ORCID", value=tautan_ak.get("orcid", "https://orcid.org"))
+                        p_ref = st.text_input("URL REFERENSI (Garuda / Repositori / Referensi Ilmiah)", value=tautan_ak.get("referensi", "https://garuda.kemdikbud.go.id"))
+                        st.divider()
+                        p_user = st.text_input("ID / Username Login Dosen", value=meta.get("username_dosen", "idihermansyah"))
+                        new_pin = st.text_input("PIN Keamanan Baru (Kosongkan jika tidak ingin mengubah)", type="password")
+                        if st.form_submit_button("💾 Simpan Data Profil Dosen", type="primary", use_container_width=True):
+                            meta["peneliti_utama"] = p_nama.strip()
+                            meta["jabatan_fungsional"] = p_jab.strip()
+                            meta["nidn"] = p_nidn.strip()
+                            meta["domain_target"] = p_dom.strip()
+                            meta["afiliasi"] = p_aff.strip()
+                            meta["email"] = p_eml.strip()
+                            meta["bio_singkat"] = p_bio.strip()
+                            meta.setdefault("tautan_akademik", {}).update({
+                                "google_scholar": p_gs.strip(),
+                                "sinta": p_sinta.strip(),
+                                "scopus": p_scopus.strip(),
+                                "orcid": p_orcid.strip(),
+                                "referensi": p_ref.strip()
+                            })
+                            if p_user.strip():
+                                meta["username_dosen"] = p_user.strip()
+                                st.session_state.active_user_id = p_user.strip()
+                            if len(new_pin.strip()) >= 4:
+                                meta["pin_dosen_hash"] = hashlib.sha256(new_pin.strip().encode()).hexdigest()
+                            catat_log_aktivitas(db, st.session_state.active_user_id, "ADMIN_DOSEN", "UPDATE_PROFIL", "BERHASIL", "Memperbarui profil akademik dan kredensial dosen.")
+                            st.success("✅ Profil dan kredensial dosen berhasil disimpan!")
+                            st.rerun()
+
             with col_pd2:
-                st.markdown("#### Edit Cepat Profil Mahasiswa Bimbingan")
+                st.markdown("#### Edit Cepat Profil & Foto Mahasiswa Bimbingan")
                 daftar_mhs_edit = db.get("akun_mahasiswa", [])
                 if not daftar_mhs_edit:
                     st.info("Belum ada akun mahasiswa terdaftar.")
@@ -1738,25 +1909,62 @@ if tab_dosen is not None and st.session_state.user_role == "ADMIN_DOSEN":
                     opsi_mhs = {f"{m.get('nim')} — {m.get('nama')}": m for m in daftar_mhs_edit}
                     pilihan_mhs_lbl = st.selectbox("Pilih Mahasiswa yang Akan Diedit:", list(opsi_mhs.keys()))
                     mhs_target = opsi_mhs[pilihan_mhs_lbl]
-                    with st.form("form_quick_edit_mhs_in_prof"):
-                        qm_nama = st.text_input("Nama Mahasiswa", value=mhs_target.get("nama", ""))
-                        qm_prodi = st.text_input("Program Studi", value=mhs_target.get("prodi", ""))
-                        qm_email = st.text_input("Email Mahasiswa", value=mhs_target.get("email", ""))
-                        qm_riset = st.text_input("Judul Skripsi / Riset / Jurnal", value=mhs_target.get("judul_riset", ""))
-                        st_opts = ["DISETUJUI", "MENUNGGU_VALIDASI", "DITOLAK"]
-                        qm_status = st.selectbox("Status Validasi", st_opts, index=st_opts.index(mhs_target.get("status_validasi")) if mhs_target.get("status_validasi") in st_opts else 0)
-                        qm_pwd = st.text_input("Reset Kata Sandi Mahasiswa (Opsional)", type="password")
-                        if st.form_submit_button("Simpan Perubahan Profil Mahasiswa", type="primary", use_container_width=True):
-                            mhs_target["nama"] = qm_nama.strip()
-                            mhs_target["prodi"] = qm_prodi.strip()
-                            mhs_target["email"] = qm_email.strip()
-                            mhs_target["judul_riset"] = qm_riset.strip()
-                            mhs_target["status_validasi"] = qm_status
-                            if len(qm_pwd.strip()) >= 4:
-                                mhs_target["password_hash"] = hashlib.sha256(qm_pwd.strip().encode()).hexdigest()
-                            catat_log_aktivitas(db, st.session_state.active_user_id, "ADMIN_DOSEN", "EDIT_PROFIL_MHS", "BERHASIL", f"Memperbarui profil mhs {mhs_target.get('nim')}.")
-                            st.success("Profil mahasiswa berhasil diperbarui!")
+
+                    fm_adm1, fm_adm2 = st.columns([0.8, 2.2])
+                    with fm_adm1:
+                        if mhs_target.get("foto_profil_base64"):
+                            st.markdown(f"<img src='{mhs_target.get('foto_profil_base64')}' style='width:80px; height:80px; border-radius:50%; object-fit:cover; border:2px solid #0F294A;'/>", unsafe_allow_html=True)
+                        else:
+                            st.markdown(f"<div style='width:80px; height:80px; border-radius:50%; background:#E2E8F0; color:#0F294A; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:1.3rem;'>{dapatkan_inisial(mhs_target.get('nama', 'M'))}</div>", unsafe_allow_html=True)
+                    with fm_adm2:
+                        up_foto_mhs_adm = st.file_uploader("Upload / Edit Foto Mahasiswa", type=["jpg", "jpeg", "png", "webp"], key=f"adm_edit_foto_mhs_{mhs_target.get('nim')}")
+                        bfm1, bfm2, bfm3 = st.columns(3)
+                        if bfm1.button("📤 Simpan Foto", key=f"btn_adm_sv_fm_{mhs_target.get('nim')}", type="primary", use_container_width=True):
+                            if up_foto_mhs_adm is not None:
+                                mhs_target["foto_profil_base64"] = konversi_upload_ke_base64(up_foto_mhs_adm)
+                                catat_log_aktivitas(db, st.session_state.active_user_id, "ADMIN_DOSEN", "UPLOAD_FOTO_MHS", "BERHASIL", f"Admin mengunggah foto profil mhs {mhs_target.get('nim')}.")
+                                st.success("Foto profil mahasiswa berhasil disimpan!")
+                                st.rerun()
+                            else:
+                                st.warning("Pilih berkas gambar terlebih dahulu.")
+                        if mhs_target.get("foto_profil_base64"):
+                            if bfm2.button("🗑️ Hapus Foto", key=f"btn_adm_dl_fm_{mhs_target.get('nim')}", use_container_width=True):
+                                mhs_target["foto_profil_base64"] = ""
+                                catat_log_aktivitas(db, st.session_state.active_user_id, "ADMIN_DOSEN", "HAPUS_FOTO_MHS", "BERHASIL", f"Admin menghapus foto profil mhs {mhs_target.get('nim')}.")
+                                st.success("Foto profil mahasiswa dihapus.")
+                                st.rerun()
+                        if bfm3.button("✏️ Edit Data" if not st.session_state["edit_mode_profil_mhs_adm"] else "👁️ Ringkasan", key=f"btn_tog_adm_mhs_{mhs_target.get('nim')}", use_container_width=True):
+                            st.session_state["edit_mode_profil_mhs_adm"] = not st.session_state["edit_mode_profil_mhs_adm"]
                             st.rerun()
+
+                    if st.session_state["edit_mode_profil_mhs_adm"]:
+                        with st.form("form_quick_edit_mhs_in_prof"):
+                            qm_nama = st.text_input("Nama Mahasiswa", value=mhs_target.get("nama", ""))
+                            qm_prodi = st.text_input("Program Studi", value=mhs_target.get("prodi", ""))
+                            qm_email = st.text_input("Email Mahasiswa", value=mhs_target.get("email", ""))
+                            qm_riset = st.text_input("Judul Skripsi / Riset / Jurnal", value=mhs_target.get("judul_riset", ""))
+                            st_opts = ["DISETUJUI", "MENUNGGU_VALIDASI", "DITOLAK"]
+                            qm_status = st.selectbox("Status Validasi", st_opts, index=st_opts.index(mhs_target.get("status_validasi")) if mhs_target.get("status_validasi") in st_opts else 0)
+                            qm_pwd = st.text_input("Reset Kata Sandi Mahasiswa (Opsional)", type="password")
+                            if st.form_submit_button("💾 Simpan Data Profil Mahasiswa", type="primary", use_container_width=True):
+                                mhs_target["nama"] = qm_nama.strip()
+                                mhs_target["prodi"] = qm_prodi.strip()
+                                mhs_target["email"] = qm_email.strip()
+                                mhs_target["judul_riset"] = qm_riset.strip()
+                                mhs_target["status_validasi"] = qm_status
+                                if len(qm_pwd.strip()) >= 4:
+                                    mhs_target["password_hash"] = hashlib.sha256(qm_pwd.strip().encode()).hexdigest()
+                                catat_log_aktivitas(db, st.session_state.active_user_id, "ADMIN_DOSEN", "EDIT_PROFIL_MHS", "BERHASIL", f"Memperbarui profil mhs {mhs_target.get('nim')}.")
+                                st.success("✅ Profil mahasiswa berhasil disimpan!")
+                                st.rerun()
+                    else:
+                        st.markdown(f"""
+                        <div class="elegant-card" style="margin-top:0.75rem;">
+                            <div><strong>{mhs_target.get('nama')}</strong> (<code>{mhs_target.get('nim')}</code>)</div>
+                            <div style="font-size:0.82rem; color:#475569;">{mhs_target.get('prodi')} • {mhs_target.get('email')}</div>
+                            <div style="font-size:0.82rem; margin-top:0.3rem;"><strong>Judul Riset:</strong> {mhs_target.get('judul_riset')}</div>
+                        </div>
+                        """, unsafe_allow_html=True)
 
         with sub_audit:
             st.markdown("#### Status Integritas Database & Cadangan (*Non-Destructive Backup*)")

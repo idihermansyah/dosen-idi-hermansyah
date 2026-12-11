@@ -1,6 +1,6 @@
 {
     "schema_version": "4.3.0",
-    "last_updated": "2026-12-11 15:00:22",
+    "last_updated": "2026-12-11 15:09:19",
     "metadata_penelitian": {
         "judul_penelitian": "Pengembangan Portal Akademik, Repositori Karya Ilmiah, dan Kolaborasi Mahasiswa Berbasis Web (idihermansyah.my.id)",
         "domain_target": "idihermansyah.my.id",
@@ -11,6 +11,7 @@
         "email": "idi.hermansyah@univ.ac.id",
         "username_dosen": "idihermansyah",
         "pin_dosen_hash": "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+        "foto_profil_base64": "",
         "bio_singkat": "Dosen dan peneliti di bidang Rekayasa Perangkat Lunak, Kecerdasan Buatan Terapan, dan Sistem Informasi. Berkomitmen pada pengembangan riset kolaboratif bersama mahasiswa, publikasi ilmiah bereputasi, serta inovasi pembelajaran digital.",
         "tautan_akademik": {
             "google_scholar": "https://scholar.google.com",
@@ -74,6 +75,7 @@
             "jenis_luaran": "Jurnal Ilmiah Mahasiswa",
             "judul_riset": "Sistem Deteksi Dini Anomali Lalu Lintas Jaringan Kampus Menggunakan Deep Autoencoder",
             "password_hash": "eb67db6839be4d7309b3a070101dc9756e443291a945df9d0b8afa433678cb44",
+            "foto_profil_base64": "",
             "status_validasi": "DISETUJUI",
             "tanggal_daftar": "2026-01-12 09:15:00",
             "divalidasi_oleh": "Idi Hermansyah, S.Kom., M.Kom.",
@@ -87,8 +89,9 @@
             "jenis_luaran": "Skripsi",
             "judul_riset": "Klasifikasi Sentimen Ulasan Layanan Akademik Menggunakan IndoBERT",
             "password_hash": "eb67db6839be4d7309b3a070101dc9756e443291a945df9d0b8afa433678cb44",
+            "foto_profil_base64": "",
             "status_validasi": "MENUNGGU_VALIDASI",
-            "tanggal_daftar": "2026-12-11 15:00:22",
+            "tanggal_daftar": "2026-12-11 15:09:19",
             "divalidasi_oleh": "",
             "tanggal_validasi": ""
         }
@@ -220,7 +223,7 @@
     ],
     "log_aktivitas_autentikasi": [
         {
-            "waktu": "2026-12-11 15:00:22",
+            "waktu": "2026-12-11 15:09:19",
             "aktor": "SYSTEM_INIT",
             "peran": "SYSTEM",
             "aksi": "INISIALISASI_DATABASE",
